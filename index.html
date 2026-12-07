@@ -102,6 +102,8 @@
         <button id="fontMinusBtn" class="tool-btn" title="缩小字号">A-</button>
         <button id="fontPlusBtn" class="tool-btn" title="放大字号">A+</button>
         <button id="reflowToggleBtn" class="tool-btn active" title="优化古籍文本断行">智能排版</button>
+        <button id="glossaryToggleBtn" class="tool-btn active" title="标出常见易学术数术语，点击查看大白话释义">术语白话</button>
+        <button id="toggleTransBtn" class="tool-btn" title="打开左古文、右白话对照翻译面板">📖 白话译注</button>
         <button id="readerFavBtn" class="tool-btn">☆ 收藏</button>
       </div>
     </div>
@@ -123,6 +125,43 @@
           <div class="loading-state">正在展开卷帙...</div>
         </article>
       </div>
+
+      <!-- Right Sidebar: Classical Chinese to Vernacular Translator -->
+      <aside id="transSidebar" class="trans-sidebar hidden">
+        <div class="trans-header">
+          <div>
+            <div class="trans-title">📖 古文白话译注</div>
+            <div class="trans-sub" id="transStatus">支持一键复制给免费 AI，或配 Key 页内直译</div>
+          </div>
+          <div class="trans-header-btns">
+            <button id="openApiConfigBtn" class="tool-btn" title="配置免费/自定义翻译 API">⚙ 设置</button>
+            <button id="closeTransBtn" class="tool-btn" title="关闭译注栏">×</button>
+          </div>
+        </div>
+
+        <div class="trans-actions">
+          <button id="translateChapterBtn" class="primary-btn" style="flex:1; padding:8px 12px; font-size:13px;">✨ 页内翻译本章</button>
+          <button id="copyPromptBtn" class="tool-btn" title="复制本章古文与专业白话翻译提示词，免费粘贴给 AI">📋 复制译文指令</button>
+        </div>
+
+        <div class="trans-quick-ai">
+          <span class="quick-label">免费 AI 直达：</span>
+          <a href="https://chat.deepseek.com/" target="_blank" rel="noopener" class="ai-link-chip">DeepSeek</a>
+          <a href="https://www.doubao.com/chat/" target="_blank" rel="noopener" class="ai-link-chip">豆包</a>
+          <a href="https://kimi.moonshot.cn/" target="_blank" rel="noopener" class="ai-link-chip">Kimi</a>
+        </div>
+
+        <div id="transBody" class="trans-body">
+          <div class="trans-guide">
+            <p><strong>怎么看懂文言文？两种方式任选：</strong></p>
+            <ol>
+              <li><strong>零成本（推荐新手）</strong>：在左侧<strong>鼠标划选任意看不懂的段落</strong>，或点上方「📋 复制译文指令」，再点 DeepSeek / 豆包 / Kimi 粘贴回车，立刻获得逐句大白话讲解。</li>
+              <li><strong>页内左古文·右白话直译</strong>：点右上角「⚙ 设置」，填入免费模型 Key（如智谱 <code>GLM-4-Flash</code> 或硅基流动，仅存在你本机浏览器里），点击「✨ 页内翻译本章」即可直接对照阅读并自动缓存。</li>
+              <li><strong>术语点读</strong>：正文带虚线下划线的术数词，直接点击即可弹出离线白话释义。</li>
+            </ol>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -203,6 +242,65 @@
       <div id="refContent" class="ref-grid"></div>
     </section>
   </main>
+
+  <!-- Floating Selection Popover (Translate / Copy Selected Classical Text) -->
+  <div id="selectionPopover" class="selection-popover hidden">
+    <button id="selTranslateBtn" class="sel-btn primary">✨ 译成白话</button>
+    <button id="selCopyPromptBtn" class="sel-btn">📋 复制翻译指令</button>
+  </div>
+
+  <!-- Offline Glossary Tooltip Popover -->
+  <div id="termPopover" class="term-popover hidden">
+    <div class="term-pop-head">
+      <strong id="termPopTitle">术语</strong>
+      <button id="termPopClose" class="term-pop-close">×</button>
+    </div>
+    <div id="termPopDesc" class="term-pop-desc"></div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div id="apiConfigModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙ 页内白话翻译接口设置</h3>
+        <button id="closeApiModalBtn" class="tool-btn">×</button>
+      </div>
+      <p class="modal-note">API Key 仅保存在你当前浏览器的 <code>localStorage</code> 中，不会上传到 GitHub。支持智谱免费模型 <code>glm-4-flash</code>、硅基流动、DeepSeek 等任意 OpenAI 兼容接口。</p>
+
+      <div class="modal-field">
+        <label for="apiPresetSelect">快捷预设</label>
+        <select id="apiPresetSelect">
+          <option value="zhipu">智谱清言（GLM-4-Flash · 官方免费）</option>
+          <option value="siliconflow">硅基流动（Qwen2.5-7B · 免费模型）</option>
+          <option value="deepseek">DeepSeek（deepseek-chat）</option>
+          <option value="custom">自定义 OpenAI 兼容接口</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label for="apiBaseUrl">接口地址（Endpoint URL）</label>
+        <input type="text" id="apiBaseUrl" placeholder="https://open.bigmodel.cn/api/paas/v4/chat/completions" />
+      </div>
+
+      <div class="modal-field">
+        <label for="apiModelName">模型名称（Model）</label>
+        <input type="text" id="apiModelName" placeholder="glm-4-flash" />
+      </div>
+
+      <div class="modal-field">
+        <label for="apiKeyInput">API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="粘贴你的 API Key..." autocomplete="off" />
+      </div>
+
+      <div class="modal-footer">
+        <button id="clearApiConfigBtn" class="tool-btn">清空配置</button>
+        <button id="saveApiConfigBtn" class="primary-btn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotice" class="toast-notice hidden"></div>
 
   <script src="divination.js"></script>
   <script src="app.js"></script>
