@@ -580,7 +580,7 @@
     }
 
     try {
-      const resp = await fetch(`${encodeURIComponent(book.file)}`);
+      const resp = await fetch(`books/${encodeURIComponent(book.file)}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const rawText = await resp.text();
       state.currentSections = parseBookSections(rawText, book);
