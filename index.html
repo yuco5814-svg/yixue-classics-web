@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>易藏典籍 · 风水术数数字图书馆</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" title="返回典籍书架">
+        <div class="brand-seal">易藏</div>
+        <div>
+          <div class="brand-title">易藏典籍 · 风水术数图书馆</div>
+          <div class="brand-sub" id="siteStats">正在载入易学术数目录...</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="mode-switch" role="tablist" aria-label="主视图切换">
+          <button class="mode-btn active" id="navLibraryBtn" data-mode="library">典籍书架</button>
+          <button class="mode-btn" id="navDivinationBtn" data-mode="divination">☯ 术数推演台</button>
+        </nav>
+
+        <div class="theme-group" role="group" aria-label="阅读主题">
+          <button class="theme-btn active" data-theme="paper">宣纸</button>
+          <button class="theme-btn" data-theme="sepia">羊皮</button>
+          <button class="theme-btn" data-theme="dark">墨夜</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Library View -->
+  <main id="libraryView" class="library-main">
+    <section class="hero-bar">
+      <div class="search-row">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="搜索风水、易经、奇门、六爻、梅花、紫微、八字：输入书名、作者、朝代或主题..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="clear-btn hidden" title="清空">×</button>
+        </div>
+
+        <select id="dynastySelect" class="filter-select" aria-label="按朝代或时期筛选">
+          <option value="ALL">全部时期</option>
+        </select>
+
+        <select id="sortSelect" class="filter-select" aria-label="排序方式">
+          <option value="default">默认排序</option>
+          <option value="chars_desc">字数从多到少</option>
+          <option value="chapters_desc">篇目从多到少</option>
+          <option value="title_asc">按书名排序</option>
+        </select>
+
+        <button id="favFilterBtn" class="tool-btn" title="只看收藏">☆ 我的收藏</button>
+        <button id="recentFilterBtn" class="tool-btn" title="最近阅读">最近阅读</button>
+      </div>
+
+      <div class="quick-tabs" id="categoryTabs"></div>
+
+      <div class="classics-strip" id="classicsStrip">
+        <span class="quick-label">经典直达：</span>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <div id="resultsSummary">正在加载...</div>
+      <div id="activeFilterHint"></div>
+    </div>
+
+    <section id="bookGrid" class="book-grid"></section>
+
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="loadMoreBtn" class="primary-btn">加载更多典籍</button>
+    </div>
+  </main>
+
+  <!-- Reader View -->
+  <section id="readerView" class="reader-view hidden">
+    <div class="reader-toolbar">
+      <div class="reader-left-tools">
+        <button id="backToLibraryBtn" class="tool-btn">← 返回书架</button>
+        <button id="toggleTocBtn" class="tool-btn">☰ 目录</button>
+        <div>
+          <div class="reader-book-heading" id="readerTitle">书名</div>
+          <div class="reader-book-sub" id="readerMeta">作者 · 时期</div>
+        </div>
+      </div>
+
+      <div class="reader-right-tools">
+        <input
+          type="text"
+          id="inBookSearchInput"
+          class="book-search-input"
+          placeholder="书内全文检索（回车）..."
+        />
+        <button id="fontMinusBtn" class="tool-btn" title="缩小字号">A-</button>
+        <button id="fontPlusBtn" class="tool-btn" title="放大字号">A+</button>
+        <button id="reflowToggleBtn" class="tool-btn active" title="优化古籍文本断行">智能排版</button>
+        <button id="readerFavBtn" class="tool-btn">☆ 收藏</button>
+      </div>
+    </div>
+
+    <div class="reader-body">
+      <aside id="tocSidebar" class="toc-sidebar">
+        <div class="toc-header">
+          <input type="text" id="tocFilterInput" placeholder="筛选目录篇名..." autocomplete="off" />
+        </div>
+        <div id="tocList" class="toc-list"></div>
+      </aside>
+
+      <div id="readerContentPane" class="reader-content-pane">
+        <div id="searchBanner" class="search-banner hidden">
+          <span id="searchBannerText"></span>
+          <button id="clearInBookSearchBtn" class="tool-btn">清除高亮</button>
+        </div>
+        <article id="articleContainer" class="article-container">
+          <div class="loading-state">正在展开卷帙...</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Divination Workbench View -->
+  <main id="divinationView" class="divination-main hidden">
+    <section class="div-header-card">
+      <div class="div-header-top">
+        <div>
+          <h2 class="div-title">☯ 术数推演工作台</h2>
+          <p class="div-sub">纯前端确定性排盘算法 · 与典籍书库实时联动 · 仅供参考与传统文化研习</p>
+        </div>
+        <div class="div-tabs" id="divSubTabs">
+          <button class="pill-btn active" data-div-tab="meihua">梅花易数起卦</button>
+          <button class="pill-btn" data-div-tab="liuyao">六爻纳甲排盘</button>
+          <button class="pill-btn" data-div-tab="reference">风水九宫与干支速查</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 1: Meihua Yishu -->
+    <section id="tabMeihua" class="div-panel">
+      <div class="div-control-card">
+        <div class="div-control-row">
+          <div class="div-field">
+            <label for="mhQuestion">所占事项（可选）</label>
+            <input type="text" id="mhQuestion" placeholder="例如：此行是否顺遂、项目进展如何..." />
+          </div>
+          <div class="div-field small">
+            <label for="mhNum1">上卦数</label>
+            <input type="number" id="mhNum1" min="1" placeholder="随机/留空" />
+          </div>
+          <div class="div-field small">
+            <label for="mhNum2">下卦数</label>
+            <input type="number" id="mhNum2" min="1" placeholder="随机/留空" />
+          </div>
+          <div class="div-field small">
+            <label for="mhMoving">动爻(1-6)</label>
+            <input type="number" id="mhMoving" min="1" max="6" placeholder="自动" />
+          </div>
+        </div>
+        <div class="div-btn-row">
+          <button class="primary-btn" id="mhTimeCastBtn">按当前时间起卦</button>
+          <button class="tool-btn" id="mhNumCastBtn">按数字起卦</button>
+          <button class="tool-btn" id="mhRandomCastBtn">随机起卦</button>
+        </div>
+      </div>
+      <div id="mhResult" class="div-result-area"></div>
+    </section>
+
+    <!-- Tab 2: Liuyao Najia -->
+    <section id="tabLiuyao" class="div-panel hidden">
+      <div class="div-control-card">
+        <div class="div-control-row">
+          <div class="div-field">
+            <label for="lyQuestion">占测事由（可选）</label>
+            <input type="text" id="lyQuestion" placeholder="例如：问求财、问出行、问学业..." />
+          </div>
+          <div class="div-field small">
+            <label for="lyDayStem">日干（定六神）</label>
+            <select id="lyDayStem"></select>
+          </div>
+          <div class="div-field small">
+            <label for="lyDayBranch">日支（定旬空）</label>
+            <select id="lyDayBranch"></select>
+          </div>
+        </div>
+        <div class="ly-manual-grid" id="lyManualGrid"></div>
+        <div class="div-btn-row">
+          <button class="primary-btn" id="lyCoinCastBtn">模拟三枚铜钱摇卦</button>
+          <button class="tool-btn" id="lyApplyManualBtn">按上方手动爻象排盘</button>
+        </div>
+      </div>
+      <div id="lyResult" class="div-result-area"></div>
+    </section>
+
+    <!-- Tab 3: Fengshui & Ganzhi Reference -->
+    <section id="tabReference" class="div-panel hidden">
+      <div id="refContent" class="ref-grid"></div>
+    </section>
+  </main>
+
+  <script src="divination.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
